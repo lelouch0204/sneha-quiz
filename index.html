@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <canvas id="streamer-canvas" aria-hidden="true"></canvas>
+
     <main class="window">
       <div class="titlebar">
         <span class="titlebar-text" id="window-title">birthday_quiz.exe</span>
@@ -45,20 +47,23 @@
             <figcaption id="clue-caption" class="caption"></figcaption>
           </figure>
 
-          <div id="pre-reveal">
+          <div class="round-actions">
             <button id="btn-reveal" class="btn btn--primary" type="button">
               REVEAL!!
             </button>
+            <button id="btn-next-inline" class="btn" type="button" hidden>
+              Next &gt;&gt;
+            </button>
           </div>
 
-          <div id="reveal" class="reveal" hidden>
+          <div id="inline-reveal" class="inline-reveal" hidden>
             <p class="reveal-label">It was...</p>
-            <p class="reveal-name" id="reveal-name"></p>
+            <p class="reveal-name" id="inline-reveal-name"></p>
             <figure class="photo-figure reveal-figure">
-              <div class="photo-frame" id="friend-frame"></div>
+              <div class="photo-frame" id="inline-friend-frame"></div>
             </figure>
-            <p id="reveal-note" class="reveal-note"></p>
-            <button id="btn-next" class="btn btn--primary" type="button">
+            <p id="inline-reveal-note" class="reveal-note"></p>
+            <button id="btn-next-bottom" class="btn btn--primary" type="button">
               Next &gt;&gt;
             </button>
           </div>
@@ -80,6 +85,51 @@
         <span class="statusbar-pane" id="status-right">1999 Edition</span>
       </div>
     </main>
+
+    <!-- Win95 Reveal Popup -->
+    <div id="popup-overlay" class="popup-overlay" hidden>
+      <div
+        class="window popup-window"
+        id="popup-window"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reveal-name"
+      >
+        <div class="titlebar">
+          <span class="titlebar-text" id="popup-title">it_was.exe</span>
+          <div class="titlebar-controls">
+            <button
+              id="btn-popup-close"
+              class="titlebar-btn"
+              type="button"
+              aria-label="Close reveal"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div class="window-body popup-body">
+          <p class="reveal-label">It was...</p>
+          <p class="reveal-name" id="reveal-name"></p>
+
+          <figure class="photo-figure reveal-figure">
+            <div class="photo-frame" id="friend-frame"></div>
+          </figure>
+
+          <p id="reveal-note" class="reveal-note"></p>
+
+          <div class="popup-actions">
+            <button id="btn-close" class="btn" type="button">
+              See clue
+            </button>
+            <button id="btn-next" class="btn btn--primary" type="button">
+              Next &gt;&gt;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <script src="data.js"></script>
     <script src="app.js"></script>

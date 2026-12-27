@@ -22,17 +22,31 @@
   const clueFrame = document.getElementById("clue-frame");
   const clueCaption = document.getElementById("clue-caption");
 
-  const preRevealEl = document.getElementById("pre-reveal");
   const btnReveal = document.getElementById("btn-reveal");
+  const btnNextInline = document.getElementById("btn-next-inline");
 
-  const revealEl = document.getElementById("reveal");
+  const popupOverlay = document.getElementById("popup-overlay");
+  const popupWindow = document.getElementById("popup-window");
+  const popupTitle = document.getElementById("popup-title");
+  const btnPopupClose = document.getElementById("btn-popup-close");
+  const btnClose = document.getElementById("btn-close");
+  const btnNext = document.getElementById("btn-next");
+
   const revealName = document.getElementById("reveal-name");
   const friendFrame = document.getElementById("friend-frame");
   const revealNote = document.getElementById("reveal-note");
-  const btnNext = document.getElementById("btn-next");
+
+  const inlineReveal = document.getElementById("inline-reveal");
+  const inlineRevealName = document.getElementById("inline-reveal-name");
+  const inlineFriendFrame = document.getElementById("inline-friend-frame");
+  const inlineRevealNote = document.getElementById("inline-reveal-note");
+  const btnNextBottom = document.getElementById("btn-next-bottom");
 
   const galleryEl = document.getElementById("gallery");
   const btnRestart = document.getElementById("btn-restart");
+
+  const canvas = document.getElementById("streamer-canvas");
+  const ctx = canvas.getContext("2d");
 
   const name = (data.birthdayName || "").trim();
   introTitle.textContent = name ? `Happy birthday, ${name}.` : "Happy birthday.";
@@ -47,12 +61,11 @@
     marqueeText.textContent = `*** HAPPY BIRTHDAY ${upper} *** GUESS WHO SENT WHAT *** NO PEEKING ***`;
   }
   introMessage.textContent =
-    data.introMessage ||
-    "Guess what reminded your friends of you!";
+    data.introMessage || "Guess what reminded your friends of you!";
 
   let queue = [];
   let index = 0;
-  let revealed = false;
+  let hasRevealedCurrent = false;
 
   function shuffle(list) {
     const arr = list.slice();
@@ -94,34 +107,64 @@
   }
 
   function renderRound() {
-    revealed = false;
+    hasRevealedCurrent = false;
+    closePopup();
     const item = queue[index];
 
     progressLabel.textContent = `${index + 1} / ${queue.length}`;
-    if (statusLeft) statusLeft.textContent = `Round ${index + 1} of ${queue.length} — waiting for guess...`;
+    if (statusLeft) {
+      statusLeft.textContent = `Round ${index + 1} of ${queue.length} — waiting for guess...`;
+    }
     btnPrev.disabled = index === 0;
 
     renderPhoto(clueFrame, item.clueImage, item.caption || "What reminds a friend of you");
     clueCaption.textContent = item.caption || "";
 
-    preRevealEl.hidden = false;
-    revealEl.hidden = true;
+    const isLast = index === queue.length - 1;
+    btnNext.textContent = isLast ? "See all >>" : "Next >>";
+    btnNextInline.textContent = isLast ? "See all >>" : "Next >>";
+    btnNextBottom.textContent = isLast ? "See all >>" : "Next >>";
+    btnNextInline.hidden = true;
+    inlineReveal.hidden = true;
+    btnReveal.textContent = "REVEAL!!";
+
+    // Preload friend image so the popup & inline reveal open instantaneously
     revealName.textContent = item.friend;
+    popupTitle.textContent = `reveal_${index + 1}.exe — IT WAS ${item.friend.toUpperCase()}!!`;
     renderPhoto(friendFrame, item.friendImage, item.friend);
     revealNote.textContent = item.note || "";
-    btnNext.textContent = index === queue.length - 1 ? "Finish" : "Next";
+
+    inlineRevealName.textContent = item.friend;
+    renderPhoto(inlineFriendFrame, item.friendImage, item.friend);
+    inlineRevealNote.textContent = item.note || "";
   }
 
-  function doReveal() {
-    if (revealed) return;
-    revealed = true;
-    preRevealEl.hidden = true;
-    revealEl.hidden = false;
+  function openPopup() {
+    hasRevealedCurrent = true;
+    popupOverlay.hidden = false;
+    // Retrigger bounce animation cleanly
+    popupWindow.style.animation = "none";
+    void popupWindow.offsetWidth;
+    popupWindow.style.animation = "";
+
+    btnNextInline.hidden = false;
+    btnReveal.textContent = "Show reveal again";
     if (statusLeft) statusLeft.textContent = `Revealed: ${queue[index].friend}`;
-    revealEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    launchStreamers();
+  }
+
+  function closePopup() {
+    const wasOpen = !popupOverlay.hidden;
+    popupOverlay.hidden = true;
+    if (wasOpen && hasRevealedCurrent) {
+      inlineReveal.hidden = false;
+      inlineReveal.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
 
   function next() {
+    popupOverlay.hidden = true;
     if (index < queue.length - 1) {
       index += 1;
       renderRound();
@@ -133,6 +176,7 @@
   }
 
   function prev() {
+    popupOverlay.hidden = true;
     if (index > 0) {
       index -= 1;
       renderRound();
@@ -179,14 +223,153 @@
     });
   }
 
+  // Retro curling streamers + confetti burst
+  let particles = [];
+  let rafId = null;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function launchStreamers() {
+    resizeCanvas();
+    const colors = [
+      "#ff0000",
+      "#ffff00",
+      "#00ff00",
+      "#00ffff",
+      "#ff00ff",
+      "#0000ff",
+      "#ff8800",
+    ];
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.45;
+
+    // Curly streamers shooting out left & right + upward
+    for (let i = 0; i < 28; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const spread = 0.25 + Math.random() * 1.1;
+      const speed = 7 + Math.random() * 10;
+      particles.push({
+        kind: "streamer",
+        x: cx + side * 60,
+        y: cy,
+        vx: Math.cos(spread) * speed * side,
+        vy: -Math.sin(spread) * speed - 4,
+        color: colors[i % colors.length],
+        length: 22 + Math.random() * 18,
+        width: 5 + Math.random() * 3,
+        phase: Math.random() * Math.PI * 2,
+        freq: 0.22 + Math.random() * 0.12,
+        amp: 6 + Math.random() * 6,
+        rotation: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        life: 85 + Math.random() * 45,
+        maxLife: 130,
+      });
+    }
+
+    // Little chunky confetti squares
+    for (let i = 0; i < 45; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 4 + Math.random() * 10;
+      particles.push({
+        kind: "confetti",
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 5,
+        color: colors[i % colors.length],
+        size: 6 + Math.random() * 5,
+        rotation: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.35,
+        life: 70 + Math.random() * 40,
+        maxLife: 110,
+      });
+    }
+
+    if (!rafId) {
+      rafId = requestAnimationFrame(tickStreamers);
+    }
+  }
+
+  function tickStreamers() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter((p) => p.life > 0);
+
+    particles.forEach((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.985;
+      p.vy += p.kind === "streamer" ? 0.24 : 0.28;
+      p.life -= 1;
+
+      const alpha = Math.min(1, p.life / 25);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (p.kind === "streamer") {
+        p.phase += p.freq;
+        p.rotation += p.vr;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.width;
+        ctx.lineCap = "butt";
+        ctx.beginPath();
+        const steps = 6;
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const sx = (t - 0.5) * p.length;
+          const sy = Math.sin(p.phase + t * Math.PI * 2.2) * p.amp * 0.5;
+          if (s === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      } else {
+        p.rotation += p.vr;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+      }
+
+      ctx.restore();
+    });
+
+    if (particles.length > 0) {
+      rafId = requestAnimationFrame(tickStreamers);
+    } else {
+      rafId = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+
+  // Events
   btnStart.addEventListener("click", start);
-  btnReveal.addEventListener("click", doReveal);
+  btnReveal.addEventListener("click", openPopup);
+  btnPopupClose.addEventListener("click", closePopup);
+  btnClose.addEventListener("click", closePopup);
   btnNext.addEventListener("click", next);
+  btnNextInline.addEventListener("click", next);
+  btnNextBottom.addEventListener("click", next);
   btnPrev.addEventListener("click", prev);
   btnRestart.addEventListener("click", start);
 
+  popupOverlay.addEventListener("click", (event) => {
+    if (event.target === popupOverlay) closePopup();
+  });
+
   document.addEventListener("keydown", (event) => {
     if (!screens.quiz.classList.contains("screen--active")) return;
+
+    if (event.key === "Escape" && !popupOverlay.hidden) {
+      closePopup();
+      return;
+    }
 
     if (event.key === "ArrowLeft") {
       event.preventDefault();
@@ -197,9 +380,9 @@
       event.key === " "
     ) {
       event.preventDefault();
-      if (!revealed) {
-        doReveal();
-      } else {
+      if (popupOverlay.hidden && !hasRevealedCurrent) {
+        openPopup();
+      } else if (!popupOverlay.hidden || hasRevealedCurrent) {
         next();
       }
     }
