@@ -4,7 +4,7 @@
 window.QUIZ_DATA = {
   birthdayName: "Sneha",
   introMessage:
-    "Your friends sent in what reminds them of you. Guess out loud who sent each one, then reveal.",
+    "Guess what reminded your friends of you!",
 
   // Set to true if you want a random order each run.
   shuffle: false,

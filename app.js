@@ -48,7 +48,7 @@
   }
   introMessage.textContent =
     data.introMessage ||
-    "Your friends sent in what reminds them of you. Guess out loud, then reveal.";
+    "Guess what reminded your friends of you!";
 
   let queue = [];
   let index = 0;
