@@ -1,0 +1,2 @@
+Drop your friends' silly photos into this folder (e.g. friend1.jpg, friend2.png, etc.).
+Then match the filenames inside ../data.js.

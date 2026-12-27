@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Who Thought of You?</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="window">
+      <div class="titlebar">
+        <span class="titlebar-text" id="window-title">birthday_quiz.exe</span>
+        <div class="titlebar-controls" aria-hidden="true">
+          <span>_</span>
+          <span>□</span>
+          <span>×</span>
+        </div>
+      </div>
+
+      <div class="marquee-wrap" aria-hidden="true">
+        <marquee scrollamount="5" id="marquee-text">
+          *** HAPPY BIRTHDAY *** GUESS WHO SENT WHAT *** NO PEEKING ***
+        </marquee>
+      </div>
+
+      <div class="window-body">
+        <!-- Intro -->
+        <section id="screen-intro" class="screen screen--active">
+          <h1 id="intro-title">Happy birthday.</h1>
+          <p id="intro-message" class="muted"></p>
+          <button id="btn-start" class="btn btn--primary" type="button">
+            Start &gt;&gt;
+          </button>
+        </section>
+
+        <!-- Round -->
+        <section id="screen-quiz" class="screen" aria-live="polite">
+          <div class="meta">
+            <span id="progress-label">1 / 1</span>
+            <button id="btn-prev" class="link-btn" type="button">&lt;&lt; Back</button>
+          </div>
+
+          <figure class="photo-figure">
+            <div class="photo-frame" id="clue-frame"></div>
+            <figcaption id="clue-caption" class="caption"></figcaption>
+          </figure>
+
+          <div id="pre-reveal">
+            <button id="btn-reveal" class="btn btn--primary" type="button">
+              REVEAL!!
+            </button>
+          </div>
+
+          <div id="reveal" class="reveal" hidden>
+            <p class="reveal-label">It was...</p>
+            <p class="reveal-name" id="reveal-name"></p>
+            <figure class="photo-figure reveal-figure">
+              <div class="photo-frame" id="friend-frame"></div>
+            </figure>
+            <p id="reveal-note" class="reveal-note"></p>
+            <button id="btn-next" class="btn btn--primary" type="button">
+              Next &gt;&gt;
+            </button>
+          </div>
+        </section>
+
+        <!-- End -->
+        <section id="screen-end" class="screen">
+          <h2>That's everyone!</h2>
+          <p class="muted end-subtitle">Happy birthday again.</p>
+          <div id="gallery" class="gallery"></div>
+          <button id="btn-restart" class="btn" type="button">
+            Start over
+          </button>
+        </section>
+      </div>
+
+      <div class="statusbar">
+        <span class="statusbar-pane" id="status-left">Ready</span>
+        <span class="statusbar-pane" id="status-right">1999 Edition</span>
+      </div>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
